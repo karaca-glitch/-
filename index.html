@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Benimle Tekrar...</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden; 
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 99%, #fecfef 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            text-align: center;
+            -webkit-user-select: none;
+            user-select: none;
+            transition: background 1s ease;
+        }
+
+        #question-container {
+            z-index: 10;
+            background: rgba(255, 255, 255, 0.4);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.15);
+            backdrop-filter: blur(10px);
+            width: 85%;
+            max-width: 400px;
+            box-sizing: border-box;
+        }
+
+        h1 {
+            color: #d63031;
+            font-size: 26px;
+            margin-bottom: 35px;
+            text-shadow: 2px 2px 4px rgba(255,255,255,0.5);
+        }
+
+        .btn-container {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            height: 50px; /* Butonların ilk konumunda taşma olmaması için */
+        }
+
+        .btn {
+            padding: 12px 35px;
+            font-size: 20px;
+            cursor: pointer;
+            border: none;
+            border-radius: 50px;
+            color: white;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            touch-action: none;
+        }
+
+        #btn-yes {
+            background-color: #2ecc71;
+        }
+
+        #btn-no {
+            background-color: #e74c3c;
+            transition: none !important; /* Işınlanmanın anlık ve kesintisiz olması için */
+            z-index: 999;
+        }
+
+        #success-container {
+            display: none;
+            z-index: 10;
+            position: relative;
+            width: 340px;
+            height: 340px;
+        }
+
+        /* Parlayan Neon Beyaz Kalp */
+        .heart-svg {
+            width: 100%;
+            height: 100%;
+            fill: #ffffff;
+            filter: drop-shadow(0 0 10px #ffffff) 
+                    drop-shadow(0 0 25px #ffffff) 
+                    drop-shadow(0 0 45px #ffffff);
+            animation: neonPulse 1.2s infinite alternate ease-in-out;
+        }
+
+        @keyframes neonPulse {
+            0% {
+                transform: scale(1);
+                filter: drop-shadow(0 0 8px #ffffff) drop-shadow(0 0 20px #ffffff);
+            }
+            100% {
+                transform: scale(1.04);
+                filter: drop-shadow(0 0 15px #ffffff) drop-shadow(0 0 35px #ffffff) drop-shadow(0 0 60px #ffffff);
+            }
+        }
+
+        .heart-text {
+            position: absolute;
+            top: 45%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #ffd700; 
+            font-size: 21px;
+            font-weight: 900;
+            text-align: center;
+            width: 75%;
+            line-height: 1.5;
+            text-shadow: 0 0 4px #000000, 2px 2px 8px #000000, -2px -2px 8px #000000; 
+            z-index: 12;
+        }
+
+        .rose {
+            position: absolute;
+            top: -50px;
+            font-size: 28px;
+            animation: fall linear forwards;
+            z-index: 1;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(110vh) rotate(360deg);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="question-container">
+        <h1>Benimle Tekrar Bu Yola Çıkarmısın Kıvırcığım?🤍</h1>
+        <div class="btn-container">
+            <button id="btn-yes" class="btn" onclick="accept()">Evet</button>
+            <button id="btn-no" class="btn" onmousedown="dodge(event)" ontouchstart="dodge(event)">Hayır</button>
+        </div>
+    </div>
+
+    <div id="success-container">
+        <svg class="heart-svg" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+        </svg>
+        <div class="heart-text">Seni Kalbime Altın Harflerle Yazıyorum Silersem Namerdim 🖤</div>
+    </div>
+
+    <script>
+        const btnNo = document.getElementById('btn-no');
+        let lastTrigger = 0;
+
+        // Kusursuz ve Sonsuz Kez Kaçış Fonksiyonu
+        function dodge(e) {
+            if (e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+            
+            // Çift tetiklenmeyi (glitch) engellemek için 200ms zaman kilidi
+            const currentTime = new Date().getTime();
+            if (currentTime - lastTrigger < 200) return;
+            lastTrigger = currentTime;
+
+            // Butonun o anki dinamik boyutlarını alıyoruz
+            const btnWidth = btnNo.offsetWidth || 120;
+            const btnHeight = btnNo.offsetHeight || 50;
+
+            // Ekran sınırlarından taşmaması için güvenli alan hesaplaması (Piksel cinsinden)
+            const maxX = window.innerWidth - btnWidth - 40;
+            const maxY = window.innerHeight - btnHeight - 40;
+
+            // Rastgele yeni koordinatları ekran içinde kalacak şekilde net piksellerle üretiyoruz
+            const finalX = maxX > 0 ? Math.floor(Math.random() * maxX) + 20 : 20;
+            const finalY = maxY > 0 ? Math.floor(Math.random() * maxY) + 20 : 20;
+
+            // Konumu doğrudan sabitliyoruz
+            btnNo.style.position = 'fixed';
+            btnNo.style.left = finalX + 'px';
+            btnNo.style.top = finalY + 'px';
+        }
+
+        function accept() {
+            document.getElementById('question-container').style.display = 'none';
+            document.body.style.background = '#0d0d1a'; 
+            document.getElementById('success-container').style.display = 'block';
+            startRain();
+        }
+
+        function startRain() {
+            setInterval(() => {
+                const rose = document.createElement('div');
+                rose.classList.add('rose');
+                rose.innerText = '🌹';
+                rose.style.left = Math.random() * 100 + 'vw';
+                rose.style.animationDuration = Math.random() * 3 + 2 + 's'; 
+                rose.style.fontSize = Math.random() * 15 + 22 + 'px'; 
+                document.body.appendChild(rose);
+                
+                setTimeout(() => {
+                    rose.remove();
+                }, 5000);
+            }, 150);
+        }
+    </script>
+</body>
+</html>
